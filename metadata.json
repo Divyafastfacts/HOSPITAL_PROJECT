@@ -1,0 +1,7 @@
+{
+  "name": "copy BBH",
+  "description": "AI-powered medical scribe for Bangalore Baptist Hospital converting multilingual transcripts to SOAP notes.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
