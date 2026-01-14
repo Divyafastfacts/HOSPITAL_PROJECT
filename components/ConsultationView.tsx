@@ -1,12 +1,12 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { Header } from './Header';
-import { TranscriptPanel } from './TranscriptPanel';
-import { SoapPanel } from './SoapPanel';
-import { useSpeechRecognition } from '../hooks/useSpeechRecognition';
-import { useTimer } from '../hooks/useTimer';
-import { generateSoapNote } from '../services/geminiService';
-import { INITIAL_SOAP_NOTE, LANGUAGES } from '../constants';
-import { Language, SoapNote, PatientDetails } from '../types';
+import { Header } from './Header.tsx';
+import { TranscriptPanel } from './TranscriptPanel.tsx';
+import { SoapPanel } from './SoapPanel.tsx';
+import { useSpeechRecognition } from '../hooks/useSpeechRecognition.ts';
+import { useTimer } from '../hooks/useTimer.ts';
+import { generateSoapNote } from '../services/geminiService.ts';
+import { INITIAL_SOAP_NOTE, LANGUAGES } from '../constants.ts';
+import { Language, SoapNote, PatientDetails } from '../types.ts';
 
 interface ConsultationViewProps {
     patientDetails?: PatientDetails;
@@ -38,6 +38,34 @@ export const ConsultationView: React.FC<ConsultationViewProps> = ({ patientDetai
   // Verification State
   const [isVerified, setIsVerified] = useState(false);
   const [signature, setSignature] = useState<string | null>(null);
+
+  // Persistence Layer
+  useEffect(() => {
+    try {
+        const savedTranscript = localStorage.getItem('consult_transcript');
+        const savedSoap = localStorage.getItem('consult_soapData');
+        const savedLang = localStorage.getItem('consult_language');
+        
+        if (savedTranscript) setTranscript(savedTranscript);
+        if (savedSoap) setSoapData(JSON.parse(savedSoap));
+        if (savedLang) setLanguage(savedLang as Language);
+    } catch (e) {
+        console.error("Failed to load consultation state", e);
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('consult_transcript', transcript);
+  }, [transcript]);
+
+  useEffect(() => {
+    localStorage.setItem('consult_soapData', JSON.stringify(soapData));
+  }, [soapData]);
+  
+  useEffect(() => {
+    localStorage.setItem('consult_language', language);
+  }, [language]);
+
 
   const handleSpeechResult = useCallback((text: string) => {
     setTranscript((prev) => {

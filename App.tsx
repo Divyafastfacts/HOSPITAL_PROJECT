@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
-import { Sidebar } from './components/Sidebar';
-import { Dashboard } from './components/Dashboard';
-import { ConsultationView } from './components/ConsultationView';
-import { NotesView } from './components/NotesView';
-import { TemplatesView } from './components/TemplatesView';
-import { SupportView } from './components/SupportView';
-import { CustomNoteView } from './components/CustomNoteView';
-import { PatientDetailsModal } from './components/PatientDetailsModal';
-import { PatientDetails } from './types';
+import React, { useState, useEffect } from 'react';
+import { Sidebar } from './components/Sidebar.tsx';
+import { Dashboard } from './components/Dashboard.tsx';
+import { ConsultationView } from './components/ConsultationView.tsx';
+import { NotesView } from './components/NotesView.tsx';
+import { TemplatesView } from './components/TemplatesView.tsx';
+import { SupportView } from './components/SupportView.tsx';
+import { CustomNoteView } from './components/CustomNoteView.tsx';
+import { PatientDetailsModal } from './components/PatientDetailsModal.tsx';
+import { PatientDetails } from './types.ts';
 
 type ViewType = 'dashboard' | 'consultation' | 'notes' | 'templates' | 'support' | 'custom-note';
 
@@ -15,6 +15,33 @@ function App() {
   const [currentView, setCurrentView] = useState<ViewType>('dashboard');
   const [isPatientModalOpen, setIsPatientModalOpen] = useState(false);
   const [activePatient, setActivePatient] = useState<PatientDetails | undefined>(undefined);
+
+  // Persistence for Session State
+  useEffect(() => {
+    try {
+      const savedView = localStorage.getItem('app_currentView');
+      const savedPatient = localStorage.getItem('app_activePatient');
+      
+      if (savedView) {
+        setCurrentView(savedView as ViewType);
+      }
+      if (savedPatient) {
+        setActivePatient(JSON.parse(savedPatient));
+      }
+    } catch (e) {
+      console.error("Failed to load session state", e);
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('app_currentView', currentView);
+  }, [currentView]);
+
+  useEffect(() => {
+    if (activePatient) {
+      localStorage.setItem('app_activePatient', JSON.stringify(activePatient));
+    }
+  }, [activePatient]);
 
   const handleStartConsultClick = () => {
     setIsPatientModalOpen(true);
@@ -28,7 +55,13 @@ function App() {
 
   const handleNavigation = (view: ViewType) => {
     if (view === 'consultation') {
-        handleStartConsultClick();
+        if (activePatient) {
+            // If we have an active session, just go there
+            setCurrentView('consultation');
+        } else {
+            // Otherwise start new
+            handleStartConsultClick();
+        }
     } else {
         setCurrentView(view);
     }
